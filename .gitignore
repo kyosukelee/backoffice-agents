@@ -24,3 +24,9 @@ cdk.context.json
 Thumbs.db
 .vscode/
 .idea/
+
+# 手元で動かしたときの出力
+.local-ledger/
+*.egg-info/
+backend/plan.json
+backend/approval.json

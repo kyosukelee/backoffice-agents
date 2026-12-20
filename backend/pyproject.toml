@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backoffice-agents"
+version = "0.1.0"
+description = "一人法人のバックオフィスをAIエージェントの連携で回すデモ"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=1.0",
+    "pydantic>=2.7",
+    "boto3>=1.40",
+    "pdfplumber>=0.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+backoffice = "backoffice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+backoffice = ["rules/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
