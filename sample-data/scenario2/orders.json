@@ -1,0 +1,46 @@
+[
+  {
+    "vendor_id": "F001",
+    "key": "OUT-01",
+    "work": "会社案内パンフレット（A4・8ページ）のデザイン",
+    "fee": 200000,
+    "order_date": "2026-11-02",
+    "delivery_date": "2026-11-20",
+    "delivery_place": "電子メールによる納品",
+    "withholding_category": "デザインの報酬（所得税法204条1項1号）",
+    "withholding": true
+  },
+  {
+    "vendor_id": "F002",
+    "key": "OUT-02",
+    "work": "自社サイト向け記事の原稿作成（各3,000字程度）",
+    "fee": 150000,
+    "order_date": "2026-11-02",
+    "delivery_date": "2026-11-25",
+    "delivery_place": "電子メールによる納品",
+    "withholding_category": "原稿の報酬（所得税法204条1項1号）",
+    "withholding": true
+  },
+  {
+    "vendor_id": "F003",
+    "key": "OUT-03",
+    "work": "社内ツールの保守（2026年11月分）",
+    "fee": 100000,
+    "order_date": "2026-11-01",
+    "delivery_date": "2026-11-30",
+    "delivery_place": "遠隔での作業",
+    "withholding_category": null,
+    "withholding": false
+  },
+  {
+    "vendor_id": "F004",
+    "key": "OUT-04",
+    "work": "会社紹介動画（3分）の編集",
+    "fee": 300000,
+    "order_date": "2026-11-04",
+    "delivery_date": "2026-11-27",
+    "delivery_place": "データ共有サービスによる納品",
+    "withholding_category": null,
+    "withholding": false
+  }
+]

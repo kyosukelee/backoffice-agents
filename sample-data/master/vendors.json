@@ -1,0 +1,94 @@
+[
+  {
+    "id": "V001",
+    "name": "サンプル商事株式会社",
+    "type": "法人",
+    "employees": 12,
+    "registered": true,
+    "registration_number": "T0100000000001",
+    "address": "〒000-0001 架空県サンプル市港町二丁目3番4号",
+    "tel": "000-000-0001",
+    "bank": "サンプル銀行 サンプル支店 普通 0000001 サンプルシヨウジ（カ"
+  },
+  {
+    "id": "V002",
+    "name": "サンプル不動産管理株式会社",
+    "type": "法人",
+    "employees": 8,
+    "registered": true,
+    "registration_number": "T9100000000002",
+    "address": "〒000-0002 架空県サンプル市駅前三丁目5番6号",
+    "tel": "000-000-0002",
+    "bank": "サンプル銀行 駅前支店 普通 0000002 サンプルフドウサンカンリ（カ"
+  },
+  {
+    "id": "V003",
+    "name": "サンプルクラウド株式会社",
+    "type": "法人",
+    "employees": 40,
+    "registered": true,
+    "registration_number": "T8100000000003",
+    "address": "〒000-0003 架空県テスト町本町四丁目7番8号",
+    "tel": "000-000-0003",
+    "bank": "サンプル信用金庫 本店 普通 0000003 サンプルクラウド（カ"
+  },
+  {
+    "id": "V004",
+    "name": "サンプル通信株式会社",
+    "type": "法人",
+    "employees": 25,
+    "registered": true,
+    "registration_number": "T7100000000004",
+    "address": "〒000-0004 架空県テスト町新町五丁目9番10号",
+    "tel": "000-000-0004",
+    "bank": "サンプル銀行 本店 普通 0000004 サンプルツウシン（カ"
+  },
+  {
+    "id": "F001",
+    "name": "見本デザイン事務所",
+    "person": "見本 次郎",
+    "type": "個人",
+    "employees": 0,
+    "registered": true,
+    "registration_number": "T8200000000001",
+    "address": "〒000-0011 架空県サンプル市東町一丁目2番3号",
+    "tel": "000-000-0011",
+    "bank": "サンプル銀行 東町支店 普通 0000011 ミホン ジロウ",
+    "related_to_representative": "代表の弟"
+  },
+  {
+    "id": "F002",
+    "name": "架空 ゆかり",
+    "person": "架空 ゆかり",
+    "type": "個人",
+    "employees": 0,
+    "registered": false,
+    "registration_number": null,
+    "address": "〒000-0012 架空県テスト町西町二丁目4番5号",
+    "tel": "000-000-0012",
+    "bank": "サンプル銀行 西町支店 普通 0000012 カクウ ユカリ"
+  },
+  {
+    "id": "F003",
+    "name": "例示 健",
+    "person": "例示 健",
+    "type": "個人",
+    "employees": 0,
+    "registered": true,
+    "registration_number": "T6200000000003",
+    "address": "〒000-0013 架空県サンプル市北町三丁目6番7号",
+    "tel": "000-000-0013",
+    "bank": "サンプル信用金庫 北町支店 普通 0000013 レイジ ケン"
+  },
+  {
+    "id": "F004",
+    "name": "サンプル制作合同会社",
+    "type": "法人",
+    "employees": 5,
+    "registered": true,
+    "registration_number": "T5200000000004",
+    "address": "〒000-0014 架空県サンプル市南町四丁目8番9号",
+    "tel": "000-000-0014",
+    "bank": "サンプル銀行 南町支店 普通 0000014 サンプルセイサク（ド"
+  }
+]

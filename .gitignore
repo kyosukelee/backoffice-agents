@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+
+# AWS CDK
+cdk.out/
+cdk.context.json
+
+# 環境ごとの設定・秘密情報
+.env
+.env.*
+!.env.example
+
+# OS・エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,26 @@
+{
+  "id": "C001",
+  "name": "株式会社サンプルカンパニー",
+  "address": "〒000-0000 架空県サンプル市中央一丁目1番1号",
+  "representative": "代表取締役 見本 太郎",
+  "officers": 1,
+  "employees": 0,
+  "one_person_corporation": true,
+  "freelance_act_category": "業務委託事業者",
+  "fiscal_year_start": "2026-04-01",
+  "fiscal_year_end_month": 3,
+  "accounting_method": "税抜経理",
+  "approval_mode": "一人法人モード",
+  "related_parties": [
+    {
+      "name": "見本 花子",
+      "relation": "代表の配偶者"
+    },
+    {
+      "name": "見本デザイン事務所（見本 次郎）",
+      "relation": "代表の弟が営む個人事業",
+      "vendor_id": "F001"
+    }
+  ],
+  "note": "デモ用の架空の会社。"
+}

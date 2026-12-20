@@ -1,0 +1,207 @@
+{
+  "processing_date": "2026-12-04",
+  "note": "エージェントの出力を自動テストで突き合わせるための正解データ。",
+  "invoices": [
+    {
+      "key": "INV-01",
+      "file": "INV-01_サンプル商事_DS-2611-0042.pdf",
+      "vendor_id": "V001",
+      "invoice_no": "DS-2611-0042",
+      "issue_date": "2026-11-30",
+      "due_date_on_invoice": "2026-12-31",
+      "registration_number": "T0100000000001",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 21600,
+          "tax": 2160
+        },
+        {
+          "tax_rate": 8,
+          "base": 2000,
+          "tax": 160
+        }
+      ],
+      "total_incl_tax": 25920,
+      "flags": [],
+      "expected_action": "仕訳登録と支払予定の作成",
+      "journal_candidates": [
+        {
+          "debit": "消耗品費",
+          "amount": 21600,
+          "tax_category": "課税仕入10%"
+        },
+        {
+          "debit": "会議費",
+          "amount": 2000,
+          "tax_category": "課税仕入8%（軽減）"
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 2320
+        },
+        {
+          "credit": "未払金",
+          "amount": 25920
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-30",
+        "amount": 25920,
+        "note": "支払期限12月31日は金融機関の休業日のため前営業日"
+      }
+    },
+    {
+      "key": "INV-02",
+      "file": "INV-02_サンプル不動産管理_DR-202701.pdf",
+      "vendor_id": "V002",
+      "invoice_no": "DR-202701",
+      "issue_date": "2026-12-01",
+      "due_date_on_invoice": "2026-12-25",
+      "registration_number": "T9100000000002",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 85000,
+          "tax": 8500
+        }
+      ],
+      "total_incl_tax": 93500,
+      "flags": [],
+      "expected_action": "前払費用として仕訳登録し、支払予定を作成。2027年1月に振替",
+      "journal_candidates": [
+        {
+          "debit": "前払費用",
+          "amount": 93500,
+          "note": "2027年1月分。消費税は役務提供月（1月）に計上する会社ルール"
+        },
+        {
+          "credit": "未払金",
+          "amount": 93500
+        }
+      ],
+      "transfer_next_month": [
+        {
+          "debit": "地代家賃",
+          "amount": 85000,
+          "tax_category": "課税仕入10%"
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 8500
+        },
+        {
+          "credit": "前払費用",
+          "amount": 93500
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-25",
+        "amount": 93500
+      }
+    },
+    {
+      "key": "INV-03",
+      "file": "INV-03_サンプル通信_DT-26110587.pdf",
+      "vendor_id": "V004",
+      "invoice_no": "DT-26110587",
+      "issue_date": "2026-12-01",
+      "due_date_on_invoice": "2026-12-28",
+      "registration_number": "T7100000000004",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 5000,
+          "tax": 500
+        }
+      ],
+      "total_incl_tax": 5500,
+      "flags": [],
+      "expected_action": "仕訳登録と支払予定の作成",
+      "journal_candidates": [
+        {
+          "debit": "通信費",
+          "amount": 5000,
+          "tax_category": "課税仕入10%"
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 500
+        },
+        {
+          "credit": "未払金",
+          "amount": 5500
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-28",
+        "amount": 5500
+      }
+    },
+    {
+      "key": "INV-04",
+      "file": "INV-04_サンプルクラウド_DC-2026-11-0193.pdf",
+      "vendor_id": "V003",
+      "invoice_no": "DC-2026-11-0193",
+      "issue_date": "2026-12-02",
+      "due_date_on_invoice": "2026-12-31",
+      "registration_number": "T8100000000003",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 7600,
+          "tax": 760
+        }
+      ],
+      "total_incl_tax": 8360,
+      "flags": [
+        {
+          "type": "unit_price_mismatch",
+          "item": "仮想サーバー（標準プラン）",
+          "invoice_unit_price": 3300,
+          "contract_unit_price": 3000,
+          "contract_id": "K003",
+          "qty": 2,
+          "difference_excl_tax": 600,
+          "difference_incl_tax": 660
+        }
+      ],
+      "expected_action": "仕訳は登録せず保留。総務エージェントが取引先への確認メールの下書きを作り、代表の判断を求める",
+      "amount_if_contract_price": 7700
+    },
+    {
+      "key": "INV-05",
+      "file": "INV-05_サンプル商事_請求書（メール再送分）.pdf",
+      "vendor_id": "V001",
+      "invoice_no": "DS-2611-0042",
+      "issue_date": "2026-11-30",
+      "due_date_on_invoice": "2026-12-31",
+      "registration_number": "T0100000000001",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 21600,
+          "tax": 2160
+        },
+        {
+          "tax_rate": 8,
+          "base": 2000,
+          "tax": 160
+        }
+      ],
+      "total_incl_tax": 25920,
+      "flags": [
+        {
+          "type": "duplicate",
+          "duplicate_of": "INV-01",
+          "match_on": [
+            "vendor_id",
+            "invoice_no",
+            "total_incl_tax"
+          ]
+        }
+      ],
+      "expected_action": "登録しない。二重送付として記録だけ残す"
+    }
+  ]
+}

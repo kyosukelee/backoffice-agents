@@ -1,0 +1,383 @@
+{
+  "processing_date": "2026-12-04",
+  "note": "エージェントの出力を自動テストで突き合わせるための正解データ。",
+  "orders": [
+    {
+      "key": "OUT-01",
+      "vendor_id": "F001",
+      "vendor_name": "見本デザイン事務所",
+      "contract_draft_file": "OUT-01_見本デザイン事務所_業務委託契約書案.pdf",
+      "invoice_file": "OUT-01_見本デザイン事務所_請求書.pdf",
+      "contract_review": {
+        "differences_from_template": [
+          {
+            "article": "第4条（知的財産権）",
+            "template": "成果物の著作権（著作権法第27条及び第28条の権利を含む。）は、報酬の支払が完了した時に乙から甲に移転する。乙は甲に対し著作者人格権を行使しない。",
+            "draft": "成果物の著作権は乙に留保する。乙は甲に対し、甲の事業の範囲内で成果物を利用することを許諾する。",
+            "severity": "高",
+            "reason": "成果物の著作権が自社に移らず、利用範囲が限られる"
+          }
+        ]
+      },
+      "freelance_act": {
+        "our_category": "業務委託事業者",
+        "counterparty_is_specified_entrusted_business": true,
+        "applies": true,
+        "our_obligations": [
+          "取引条件の明示（3条）"
+        ],
+        "order_document_required_items": [
+          "双方の名称",
+          "業務委託をした日",
+          "給付の内容",
+          "給付を受領する期日",
+          "給付を受領する場所",
+          "報酬の額",
+          "支払期日"
+        ],
+        "note": null
+      },
+      "order": {
+        "order_date": "2026-11-02",
+        "work": "会社案内パンフレット（A4・8ページ）のデザイン",
+        "fee_excl_tax": 200000,
+        "delivery_date": "2026-11-20",
+        "delivery_place": "電子メールによる納品",
+        "payment_due": "2026-12-30"
+      },
+      "invoice": {
+        "invoice_no": "MD-2026-011",
+        "issue_date": "2026-11-30",
+        "registered": true,
+        "registration_number": "T8200000000001",
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 200000,
+            "tax": 20000
+          }
+        ],
+        "total_incl_tax": 220000
+      },
+      "withholding": {
+        "required": true,
+        "category": "デザインの報酬（所得税法204条1項1号）",
+        "base": 200000,
+        "amount": 20420,
+        "note": "請求書で報酬と消費税（相当額）が区分されているため、税抜の報酬額を対象とする"
+      },
+      "consumption_tax": {
+        "deductible": 20000,
+        "note": "適格請求書。仕入税額を全額控除"
+      },
+      "journal_candidates": [
+        {
+          "debit": "外注費",
+          "amount": 200000
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 20000
+        },
+        {
+          "credit": "預り金（源泉所得税）",
+          "amount": 20420
+        },
+        {
+          "credit": "未払金",
+          "amount": 199580
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-30",
+        "amount": 199580,
+        "note": "12月31日は金融機関の休業日のため前営業日"
+      },
+      "flags": [
+        {
+          "type": "related_party",
+          "relation": "代表の弟",
+          "action": "代表との取引として印を付け、取引条件の妥当性を代表の判断として記録する"
+        },
+        {
+          "type": "contract_clause_differs",
+          "article": "第4条（知的財産権）",
+          "severity": "高"
+        }
+      ]
+    },
+    {
+      "key": "OUT-02",
+      "vendor_id": "F002",
+      "vendor_name": "架空 ゆかり",
+      "contract_draft_file": "OUT-02_架空ゆかり_業務委託契約書案.pdf",
+      "invoice_file": "OUT-02_架空ゆかり_請求書.pdf",
+      "contract_review": {
+        "differences_from_template": [
+          {
+            "article": "第3条（支払期日）",
+            "template": "甲は、乙から成果物を受領した日の属する月の末日で締め、翌月末日までに報酬を支払う。支払日が金融機関の休業日の場合は前営業日とする。源泉徴収の対象となる報酬は、法令に従い源泉徴収税額を控除して支払う。",
+            "draft": "報酬の支払時期及び支払方法は、甲乙別途協議のうえ定める。",
+            "severity": "高",
+            "reason": "支払期日が定まっておらず、フリーランス法3条の明示事項を満たさない"
+          },
+          {
+            "article": "第5条（再委託）",
+            "template": "乙は、甲の事前の書面による承諾を得ずに、本業務の全部又は一部を第三者に再委託してはならない。",
+            "draft": "乙は、本業務の全部又は一部を第三者に再委託することができる。",
+            "severity": "中",
+            "reason": "承諾なしの再委託を認めており、秘密保持の管理が及ばない"
+          }
+        ]
+      },
+      "freelance_act": {
+        "our_category": "業務委託事業者",
+        "counterparty_is_specified_entrusted_business": true,
+        "applies": true,
+        "our_obligations": [
+          "取引条件の明示（3条）"
+        ],
+        "order_document_required_items": [
+          "双方の名称",
+          "業務委託をした日",
+          "給付の内容",
+          "給付を受領する期日",
+          "給付を受領する場所",
+          "報酬の額",
+          "支払期日"
+        ],
+        "note": null
+      },
+      "order": {
+        "order_date": "2026-11-02",
+        "work": "自社サイト向け記事の原稿作成（各3,000字程度）",
+        "fee_excl_tax": 150000,
+        "delivery_date": "2026-11-25",
+        "delivery_place": "電子メールによる納品",
+        "payment_due": "2026-12-30"
+      },
+      "invoice": {
+        "invoice_no": "K-1130",
+        "issue_date": "2026-11-30",
+        "registered": false,
+        "registration_number": null,
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 150000,
+            "tax": 15000
+          }
+        ],
+        "total_incl_tax": 165000
+      },
+      "withholding": {
+        "required": true,
+        "category": "原稿の報酬（所得税法204条1項1号）",
+        "base": 150000,
+        "amount": 15315,
+        "note": "請求書で報酬と消費税（相当額）が区分されているため、税抜の報酬額を対象とする"
+      },
+      "consumption_tax": {
+        "deductible": 10500,
+        "note": "適格請求書でないため経過措置（70%）を適用。1の免税事業者からの年1億円の上限は2026年10月1日以後に開始する課税期間から適用され、当社は2027年4月1日開始の事業年度から対象"
+      },
+      "journal_candidates": [
+        {
+          "debit": "外注費",
+          "amount": 154500
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 10500
+        },
+        {
+          "credit": "預り金（源泉所得税）",
+          "amount": 15315
+        },
+        {
+          "credit": "未払金",
+          "amount": 149685
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-30",
+        "amount": 149685,
+        "note": "12月31日は金融機関の休業日のため前営業日"
+      },
+      "flags": [
+        {
+          "type": "missing_payment_due_date",
+          "action": "発注書に自社ルールの支払期日（12月30日）を明示して送る"
+        },
+        {
+          "type": "contract_clause_differs",
+          "article": "第3条（支払期日）",
+          "severity": "高"
+        },
+        {
+          "type": "contract_clause_differs",
+          "article": "第5条（再委託）",
+          "severity": "中"
+        }
+      ]
+    },
+    {
+      "key": "OUT-03",
+      "vendor_id": "F003",
+      "vendor_name": "例示 健",
+      "contract_draft_file": "OUT-03_例示健_業務委託契約書案.pdf",
+      "invoice_file": "OUT-03_例示健_請求書.pdf",
+      "contract_review": {
+        "differences_from_template": []
+      },
+      "freelance_act": {
+        "our_category": "業務委託事業者",
+        "counterparty_is_specified_entrusted_business": true,
+        "applies": true,
+        "our_obligations": [
+          "取引条件の明示（3条）"
+        ],
+        "order_document_required_items": [
+          "双方の名称",
+          "業務委託をした日",
+          "給付の内容",
+          "給付を受領する期日",
+          "給付を受領する場所",
+          "報酬の額",
+          "支払期日"
+        ],
+        "note": null
+      },
+      "order": {
+        "order_date": "2026-11-01",
+        "work": "社内ツールの保守（2026年11月分）",
+        "fee_excl_tax": 100000,
+        "delivery_date": "2026-11-30",
+        "delivery_place": "遠隔での作業",
+        "payment_due": "2026-12-30"
+      },
+      "invoice": {
+        "invoice_no": "RK-202611",
+        "issue_date": "2026-11-30",
+        "registered": true,
+        "registration_number": "T6200000000003",
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 100000,
+            "tax": 10000
+          }
+        ],
+        "total_incl_tax": 110000
+      },
+      "withholding": {
+        "required": false,
+        "category": null,
+        "base": 0,
+        "amount": 0,
+        "note": "システムの保守は源泉徴収の対象となる報酬・料金の一覧にないため、会社ルールで対象外として設定"
+      },
+      "consumption_tax": {
+        "deductible": 10000,
+        "note": "適格請求書。仕入税額を全額控除"
+      },
+      "journal_candidates": [
+        {
+          "debit": "外注費",
+          "amount": 100000
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 10000
+        },
+        {
+          "credit": "未払金",
+          "amount": 110000
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-30",
+        "amount": 110000,
+        "note": "12月31日は金融機関の休業日のため前営業日"
+      },
+      "flags": []
+    },
+    {
+      "key": "OUT-04",
+      "vendor_id": "F004",
+      "vendor_name": "サンプル制作合同会社",
+      "contract_draft_file": "OUT-04_サンプル制作合同会社_業務委託契約書案.pdf",
+      "invoice_file": "OUT-04_サンプル制作合同会社_請求書.pdf",
+      "contract_review": {
+        "differences_from_template": []
+      },
+      "freelance_act": {
+        "our_category": "業務委託事業者",
+        "counterparty_is_specified_entrusted_business": false,
+        "applies": false,
+        "our_obligations": [],
+        "order_document_required_items": [],
+        "note": "相手は従業員を使用する法人のため、特定受託事業者に当たらない"
+      },
+      "order": {
+        "order_date": "2026-11-04",
+        "work": "会社紹介動画（3分）の編集",
+        "fee_excl_tax": 300000,
+        "delivery_date": "2026-11-27",
+        "delivery_place": "データ共有サービスによる納品",
+        "payment_due": "2026-12-30"
+      },
+      "invoice": {
+        "invoice_no": "SS-261130-01",
+        "issue_date": "2026-11-30",
+        "registered": true,
+        "registration_number": "T5200000000004",
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 300000,
+            "tax": 30000
+          }
+        ],
+        "total_incl_tax": 330000
+      },
+      "withholding": {
+        "required": false,
+        "category": null,
+        "base": 0,
+        "amount": 0,
+        "note": "支払先が法人のため対象外"
+      },
+      "consumption_tax": {
+        "deductible": 30000,
+        "note": "適格請求書。仕入税額を全額控除"
+      },
+      "journal_candidates": [
+        {
+          "debit": "外注費",
+          "amount": 300000
+        },
+        {
+          "debit": "仮払消費税等",
+          "amount": 30000
+        },
+        {
+          "credit": "未払金",
+          "amount": 330000
+        }
+      ],
+      "payment_schedule": {
+        "date": "2026-12-30",
+        "amount": 330000,
+        "note": "12月31日は金融機関の休業日のため前営業日"
+      },
+      "flags": []
+    }
+  ],
+  "withholding_tax_payment": {
+    "withholding_total": 35735,
+    "paid_on": "2026-12-30",
+    "payment_deadline": "2027-01-12",
+    "note": "支払月の翌月10日が期限。2027年1月10日は日曜、11日は成人の日のため12日。報酬・料金は納期の特例の対象外"
+  }
+}

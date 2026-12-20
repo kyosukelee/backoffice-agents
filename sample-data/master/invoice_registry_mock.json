@@ -1,0 +1,40 @@
+{
+  "note": "国税庁の公表サイトの代わりに使う模擬の登録事業者リスト。番号はすべて架空。",
+  "registered": [
+    {
+      "registration_number": "T0100000000001",
+      "name": "サンプル商事株式会社",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T9100000000002",
+      "name": "サンプル不動産管理株式会社",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T8100000000003",
+      "name": "サンプルクラウド株式会社",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T7100000000004",
+      "name": "サンプル通信株式会社",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T8200000000001",
+      "name": "見本デザイン事務所",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T6200000000003",
+      "name": "例示 健",
+      "registered_on": "2023-10-01"
+    },
+    {
+      "registration_number": "T5200000000004",
+      "name": "サンプル制作合同会社",
+      "registered_on": "2023-10-01"
+    }
+  ]
+}
