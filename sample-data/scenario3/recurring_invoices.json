@@ -1,0 +1,36 @@
+{
+  "note": "毎月届くはずの請求書。11月分の到着状況（2026年12月8日時点）",
+  "items": [
+    {
+      "vendor_id": "V001",
+      "name": "サンプル商事株式会社",
+      "expected_by": "2026-12-05",
+      "status": "受領済み（INV-01）"
+    },
+    {
+      "vendor_id": "V003",
+      "name": "サンプルクラウド株式会社",
+      "expected_by": "2026-12-05",
+      "status": "受領済み・単価確認中（INV-04）"
+    },
+    {
+      "vendor_id": "V004",
+      "name": "サンプル通信株式会社",
+      "expected_by": "2026-12-05",
+      "status": "受領済み（INV-03）"
+    },
+    {
+      "vendor_id": "V005",
+      "name": "サンプルソフト株式会社",
+      "expected_by": "2026-12-05",
+      "status": "未着",
+      "contract_monthly_fee_excl_tax": 3000
+    },
+    {
+      "vendor_id": "F003",
+      "name": "例示 健",
+      "expected_by": "2026-12-05",
+      "status": "受領済み（OUT-03）"
+    }
+  ]
+}
