@@ -75,7 +75,7 @@ export function checksOf(i: PlanItem): Check[] {
     if (flag(i, 'bank_account_mismatch')) out.push(ng('振込先の口座', '登録と違う'));
     else if (flag(i, 'account_holder_differs')) out.push(ng('振込先の口座', '名義の書き方だけ違う'));
     else if (i.extraction.bank_account) out.push(ok('振込先の口座', '登録どおり'));
-    else out.push(ng('振込先の口座', '記載なし'));
+    else out.push(ng('振込先の口座', i.extraction.bank_account === undefined ? '未確認' : '記載なし')); // 口座の確認を入れる前の計画には項目がない
     const dup = flag(i, 'duplicate');
     if (dup) out.push(ng('二重の請求', `${dup.detail.duplicate_of}と同じ`));
     else {

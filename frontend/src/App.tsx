@@ -113,6 +113,7 @@ export function App({ api }: { api: Api }) {
         </nav>
         <div className="who">代表 {api.user}<button onClick={api.signOut}>{api.demo ? '最初に戻す' : 'ログアウト'}</button></div>
       </header>
+      {api.demo && <p className="demo"><b>見本版</b>記録しておいた計画で動いています。操作した内容は保存も送信もされません。</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {page === 'records' ? <RecordsPage api={api} latest={runs?.[0]} />
         : !runs ? !error && <p className="splash">読み込んでいます…</p>

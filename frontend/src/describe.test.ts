@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import planJson from './demo/plan.json';
+import planJson from './testdata/plan.json';
 import { actionsOf, auditText, checksOf, groupOf, lineHit, modelName, shortOf, stepsOf, time, whyOf } from './describe';
 import type { Plan, Run } from './types';
 
@@ -34,6 +34,10 @@ test('名義だけの違いは、知らせるが登録の扱いは変えない',
   const i = { ...item('INV-03'), flags: [{ type: 'account_holder_differs', severity: '中' as const, message: 'm', detail: {} }] };
   expect(groupOf(i)).toBe('登録するが、知らせたいことがあるもの');
   expect(checksOf(i)[0].result).toBe('名義の書き方だけ違う');
+});
+test('口座を読み取っていない古い計画は、「記載なし」と書かない', () => {
+  const { bank_account: _, ...extraction } = item('INV-03').extraction;
+  expect(checksOf({ ...item('INV-03'), extraction })[0]).toEqual({ what: '振込先の口座', result: '未確認', ok: false });
 });
 test('時刻は日本時間', () => expect(time('2026-12-22T20:10:52Z', true)).toBe('12/23 5:10:52'));
 test('モデルの名前', () => {

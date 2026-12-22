@@ -144,7 +144,7 @@ function Detail({ api, run, item, ref }: { api: Api; run: Run; item: PlanItem; r
               ))}
               <div className="pline total"><span>合計（税込）</span><span className="num">{yen(ex.total_incl_tax)}</span></div>
             </div>
-            <div className={`pbank ${bankHit ? 'hit' : ''}`}>お振込先：{ex.bank_account ? account(ex.bank_account) : '記載なし'}</div>
+            <div className={`pbank ${bankHit ? 'hit' : ''}`}>お振込先：{ex.bank_account ? account(ex.bank_account) : ex.bank_account === undefined ? '読み取っていません' : '記載なし'}</div>
           </div>
         </div>
         <div>

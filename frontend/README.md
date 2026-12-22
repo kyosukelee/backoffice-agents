@@ -10,12 +10,14 @@
 
 ## 手元で見る
 
-AWSにつながず、オフライン版で作った計画（`src/demo/plan.json`）で動きます。
+AWSにつながない見本版が開きます。計画は `public-demo/plan.json` に記録したものを使います。
 
 ```powershell
 npm ci
 npm run dev
 ```
+
+公開用の見本版は `npm run build:demo` で `dist-demo` にできます。どのWebサーバーのどのフォルダに置いても動き、本物のログインやAWSのアドレスは入っていません。
 
 本番用の組み立て（`npm run build`）にはこの代役は入らず、必ずログインを通ります。AWSへの配置は [infra/README.md](../infra/README.md) を参照してください。
 

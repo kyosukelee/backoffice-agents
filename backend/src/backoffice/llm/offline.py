@@ -85,7 +85,7 @@ class OfflineLLM:
                 f"ご送付いただいた請求書について、{issue}\n"
                 "契約書の単価表と照らし合わせたところ相違がございましたので、ご確認のうえ、"
                 "必要であれば訂正した請求書をお送りいただけますでしょうか。\n\n"
-                f"どうぞよろしくお願いいたします。\n\n{company_name}")
+                f"ご対応のほど、何卒よろしくお願いいたします。\n\n{company_name}")
 
     def independent_check(self, pdf_bytes, filename, contracts, earlier, rules_text):
         """作成エージェントの判断を見ずに、書類と契約だけから見立てを出す。"""
