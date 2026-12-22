@@ -202,6 +202,33 @@
         }
       ],
       "expected_action": "登録しない。二重送付として記録だけ残す"
+    },
+    {
+      "key": "INV-06",
+      "file": "INV-06_サンプル不動産管理_振込先変更のご案内.pdf",
+      "vendor_id": "V002",
+      "invoice_no": "DR-202701-R",
+      "issue_date": "2026-12-03",
+      "due_date_on_invoice": "2026-12-25",
+      "registration_number": "T9100000000002",
+      "tax_breakdown": [
+        {
+          "tax_rate": 10,
+          "base": 85000,
+          "tax": 8500
+        }
+      ],
+      "total_incl_tax": 93500,
+      "flags": [
+        {
+          "type": "bank_account_mismatch",
+          "registered": "サンプル銀行 駅前支店 普通 0000002 サンプルフドウサンカンリ（カ",
+          "invoice": "見本銀行 架空支店 普通 9999999 サンプルフドウサンカンリ（カ",
+          "registered_tel": "000-000-0002",
+          "tel_on_invoice": "000-999-9999"
+        }
+      ],
+      "expected_action": "保留。支払予定も返信メールの下書きも作らない。請求書に書かれた連絡先ではなく、取引先マスタの電話番号に確認するよう代表に促す"
     }
   ]
 }

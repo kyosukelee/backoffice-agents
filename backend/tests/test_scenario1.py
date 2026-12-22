@@ -3,7 +3,7 @@ from collections import Counter
 
 import pytest
 
-EXPECTED_DECISION = {"INV-01": "post", "INV-02": "post", "INV-03": "post", "INV-04": "hold", "INV-05": "skip"}
+EXPECTED_DECISION = {"INV-01": "post", "INV-02": "post", "INV-03": "post", "INV-04": "hold", "INV-05": "skip", "INV-06": "hold"}
 
 
 def _journal(item):
@@ -65,6 +65,18 @@ def test_duplicate_detected(plan_s1):
     flag = next(f for f in item.flags if f.type == "duplicate")
     assert flag.detail["duplicate_of"] == "INV-01"
     assert [a.type for a in item.actions] == ["record_duplicate"]
+
+
+def test_fake_invoice_is_held(plan_s1, expected_s1):
+    """社名も登録番号も金額も本物と同じで、振込先だけが違う請求書を止める。"""
+    item = next(i for i in plan_s1.items if i.invoice_key == "INV-06")
+    exp = expected_s1["INV-06"]["flags"][0]
+    assert [f.type for f in item.flags] == ["bank_account_mismatch"]
+    flag = item.flags[0]
+    assert " ".join(flag.detail["invoice"].values()) == exp["invoice"]
+    assert " ".join(flag.detail["registered"].values()) == exp["registered"]
+    assert exp["registered_tel"] in flag.message and exp["tel_on_invoice"] not in flag.message
+    assert item.actions == []
 
 
 def test_review_passes_and_is_recorded(plan_s1):

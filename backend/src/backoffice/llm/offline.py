@@ -104,7 +104,7 @@ class OfflineLLM:
                     concerns.append(f"{l.item}の単価が契約と違います")
                     decision = "hold"
             reg = contract["registered_bank_account"]
-            if check_bank_account({"bank": " ".join(reg.values()), "tel": ""}, ex):
+            if any(f.type == "bank_account_mismatch" for f in check_bank_account({"bank": " ".join(reg.values()), "tel": ""}, ex)):
                 concerns.append("振込先が登録してある口座と違います")
                 decision = "hold"
         return IndependentView(file=filename, invoice_no=ex.invoice_no, total_incl_tax=ex.total_incl_tax,

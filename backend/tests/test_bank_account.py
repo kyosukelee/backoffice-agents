@@ -32,6 +32,8 @@ def swapped(monkeypatch):
 
 def test_all_samples_have_registered_accounts(plan_s1):
     for i in plan_s1.items:
+        if i.invoice_key == "INV-06":  # 振込先を差し替えた偽の請求書
+            continue
         assert i.extraction.bank_account is not None
         assert not any(f.type == "bank_account_mismatch" for f in i.flags)
 
@@ -53,12 +55,19 @@ def test_swapped_account_is_held_by_both_sides(swapped):
 
 @pytest.mark.parametrize("change,ok", [
     ({"holder": "サンプルツウシン(カ"}, True), ({"holder": "サンプルツゥシン（カ"}, True), ({"account_type": "普通預金"}, True),
-    ({"number": "００００００４"}, True), ({"number": "4"}, False), ({"holder": "サンプルツウシンサービス"}, False),
+    ({"number": "００００００４"}, True), ({"number": "4"}, False), ({"holder": "サンプルツウシン（カ）"}, True),
     ({"bank": "見本銀行"}, False), ({"branch": "駅前支店"}, False)])
 def test_only_notation_differences_are_allowed(plan_s1, change, ok):
     ex = next(i for i in plan_s1.items if i.invoice_key == "INV-03").extraction.model_copy(deep=True)
     ex.bank_account = ex.bank_account.model_copy(update=change)
     assert (check_bank_account(_vendor("サンプル通信株式会社"), ex) == []) is ok
+
+
+def test_holder_only_difference_is_noted_but_not_blocked(plan_s1):
+    ex = next(i for i in plan_s1.items if i.invoice_key == "INV-03").extraction.model_copy(deep=True)
+    ex.bank_account.holder = "サンプルツウシンサービス"
+    flags = check_bank_account(_vendor("サンプル通信株式会社"), ex)
+    assert [f.type for f in flags] == ["account_holder_differs"] and "account_holder_differs" not in scenario1.BLOCKING
 
 
 def test_missing_account_is_noted_but_not_blocked(plan_s1):

@@ -75,6 +75,9 @@ _ACCOUNT_FIELDS = {"bank": "金融機関", "branch": "支店", "account_type": "
 def _norm_account(field: str, value: str) -> str:
     """全角・半角、空白、小さいカナの違いだけを吸収する。それ以外の違いはすべて「違う」とみなす。"""
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", value)).translate(_SMALL_KANA)
+    if field == "holder":
+        # 「（カ」「（カ）」「(カ」のように、法人の略語のかっこの書き方は請求書によって違う
+        return re.sub(r"[()]", "", s)
     return s.removesuffix("預金") if field == "account_type" else s
 
 
@@ -94,8 +97,14 @@ def check_bank_account(vendor: dict, ex: InvoiceExtraction) -> list[Flag]:
             if _norm_account(f, getattr(ex.bank_account, f)) != _norm_account(f, getattr(want, f))]
     if not diff:
         return []
+    pairs = "、".join(f"{_ACCOUNT_FIELDS[f]}：登録 {getattr(want, f)} → 請求書 {getattr(ex.bank_account, f)}" for f in diff)
+    if diff == ["holder"]:
+        # 振込先そのもの（金融機関・支店・種類・番号）は同じで、支払いには登録してある口座を使う。止めずに知らせる
+        return [Flag(type="account_holder_differs", severity="中",
+                     message=f"口座は登録どおりですが、名義の書き方が違います（{pairs}）。",
+                     detail={"invoice": ex.bank_account.model_dump(), "registered": want.model_dump()})]
     return [Flag(type="bank_account_mismatch", severity="高",
-                 message=(f"振込先が、登録してある口座と違います（{'・'.join(_ACCOUNT_FIELDS[f] for f in diff)}）。"
+                 message=(f"振込先が、登録してある口座と違います（{pairs}）。"
                           f"なりすましのおそれがあるため、請求書に書かれた連絡先ではなく、登録してある電話番号（{vendor['tel']}）に確認してください。"),
                  detail={"fields": diff, "invoice": ex.bank_account.model_dump(), "registered": want.model_dump(),
                          "tel": vendor["tel"]})]
