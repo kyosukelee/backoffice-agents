@@ -1,4 +1,4 @@
-"""手元からAWS上の仕組みを操作するコマンド（backoffice aws …）。画面ができるまでの代わり。"""
+"""手元からAWS上の仕組みを操作するコマンド（backoffice aws …）。ふだんは画面を使う。"""
 from __future__ import annotations
 
 import json
@@ -70,6 +70,20 @@ def upload(r: Remote, samples: Path) -> None:
     for f in files:
         s3.upload_file(str(f), r.out["DocumentsBucket"], f.relative_to(samples).as_posix())
     print(f"{len(files)}件を S3 に置きました")
+
+
+def user(r: Remote, email: str, name: str) -> None:
+    """画面にログインできる代表のアカウントを作る。仮のパスワードはメールで届く。"""
+    idp, pool = boto3.client("cognito-idp"), r.out["UserPoolId"]
+    attrs = [{"Name": "email", "Value": email}, {"Name": "email_verified", "Value": "true"}, {"Name": "name", "Value": name}]
+    try:
+        idp.admin_create_user(UserPoolId=pool, Username=email, UserAttributes=attrs, DesiredDeliveryMediums=["EMAIL"])
+        print(f"{email} に仮のパスワードを送りました")
+    except idp.exceptions.UsernameExistsException:
+        idp.admin_update_user_attributes(UserPoolId=pool, Username=email, UserAttributes=attrs)
+        print(f"{email} は登録済みです。名前を「{name}」にしました")
+    idp.admin_add_user_to_group(UserPoolId=pool, Username=email, GroupName="representative")
+    print(f"画面：{r.out['AppUrl']}")
 
 
 def start(r: Remote, processing_date: str) -> None:

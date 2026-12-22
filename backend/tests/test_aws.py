@@ -57,7 +57,8 @@ def until_approval(run_id):
 
 
 def approve_event(run_id, item, **kw):
-    return {"run_id": run_id, "plan_hash": item["plan_hash"], "by": "見本 太郎", "decision": "approve", **kw}
+    return {"run_id": run_id, "plan_hash": item["plan_hash"], "by": "見本 太郎", "decision": "approve",
+            "viewed_items": [f"INV-0{n}" for n in range(1, 7)], **kw}
 
 
 def ledger(kind):

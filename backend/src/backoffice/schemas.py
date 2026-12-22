@@ -33,7 +33,7 @@ class BankAccount(BaseModel):
     branch: str = Field(description="支店名")
     account_type: str = Field(description="預金の種類（普通・当座など）")
     number: str = Field(description="口座番号。先頭の0も含めて記載どおり")
-    holder: str = Field(description="口座名義（記載どおり）")
+    holder: str = Field(description="口座名義。「（カ」などの法人の略語も省かず、小さいカナも直さず、記載どおり")
 
 
 class InvoiceExtraction(BaseModel):

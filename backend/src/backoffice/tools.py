@@ -76,8 +76,8 @@ def _norm_account(field: str, value: str) -> str:
     """全角・半角、空白、小さいカナの違いだけを吸収する。それ以外の違いはすべて「違う」とみなす。"""
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", value)).translate(_SMALL_KANA)
     if field == "holder":
-        # 「（カ」「（カ）」「(カ」のように、法人の略語のかっこの書き方は請求書によって違う
-        return re.sub(r"[()]", "", s)
+        # 「（カ」「（カ）」のような法人の略語は、書き方が請求書によって違い、AIが省いて読むこともある
+        return re.sub(r"[()]", "", re.sub(r"\((カ|ユ|ド)\)?$|^(カ|ユ|ド)\)", "", s))
     return s.removesuffix("預金") if field == "account_type" else s
 
 

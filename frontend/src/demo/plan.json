@@ -1,0 +1,562 @@
+{
+  "plan_id": "S1-2026-12-04-34883347",
+  "scenario": "scenario1",
+  "processing_date": "2026-12-04",
+  "source_fingerprint": "34883347c100f8b4533edb85ea8ca88d2f577717257518a2d9f9ac78c8b2f81f",
+  "items": [
+    {
+      "invoice_key": "INV-01",
+      "file": "INV-01_サンプル商事_DS-2611-0042.pdf",
+      "vendor_id": "V001",
+      "decision": "post",
+      "extraction": {
+        "vendor_name": "サンプル商事株式会社",
+        "invoice_no": "DS-2611-0042",
+        "issue_date": "2026-11-30",
+        "due_date": "2026-12-31",
+        "period": "2026年11月分",
+        "registration_number": "T0100000000001",
+        "bank_account": {
+          "bank": "サンプル銀行",
+          "branch": "サンプル支店",
+          "account_type": "普通",
+          "number": "0000001",
+          "holder": "サンプルシヨウジ（カ"
+        },
+        "lines": [
+          {
+            "item": "コピー用紙 A4（500枚×5冊）",
+            "qty": 3,
+            "unit": "箱",
+            "unit_price": 3200,
+            "amount": 9600,
+            "tax_rate": 10
+          },
+          {
+            "item": "トナーカートリッジ（黒）",
+            "qty": 1,
+            "unit": "個",
+            "unit_price": 12000,
+            "amount": 12000,
+            "tax_rate": 10
+          },
+          {
+            "item": "来客用お茶（500ml×24本）※",
+            "qty": 1,
+            "unit": "ケース",
+            "unit_price": 2000,
+            "amount": 2000,
+            "tax_rate": 8
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 21600,
+            "tax": 2160
+          },
+          {
+            "tax_rate": 8,
+            "base": 2000,
+            "tax": 160
+          }
+        ],
+        "total_incl_tax": 25920
+      },
+      "flags": [],
+      "actions": [
+        {
+          "type": "post_journal",
+          "payload": {
+            "date": "2026-11-30",
+            "description": "サンプル商事株式会社 DS-2611-0042 2026年11月分",
+            "lines": [
+              {
+                "side": "debit",
+                "account": "消耗品費",
+                "amount": 21600,
+                "tax_category": "課税仕入10%",
+                "note": null
+              },
+              {
+                "side": "debit",
+                "account": "会議費",
+                "amount": 2000,
+                "tax_category": "課税仕入8%（軽減）",
+                "note": null
+              },
+              {
+                "side": "debit",
+                "account": "仮払消費税等",
+                "amount": 2320,
+                "tax_category": null,
+                "note": null
+              },
+              {
+                "side": "credit",
+                "account": "未払金",
+                "amount": 25920,
+                "tax_category": null,
+                "note": null
+              }
+            ]
+          },
+          "reversible": true
+        },
+        {
+          "type": "schedule_payment",
+          "payload": {
+            "date": "2026-12-30",
+            "amount": 25920,
+            "vendor": "サンプル商事株式会社",
+            "note": "支払期限12月31日は金融機関の休業日のため前営業日",
+            "account": {
+              "bank": "サンプル銀行",
+              "branch": "サンプル支店",
+              "account_type": "普通",
+              "number": "0000001",
+              "holder": "サンプルシヨウジ（カ"
+            }
+          },
+          "reversible": true
+        }
+      ],
+      "rationale": "契約・振込先・登録番号・金額に問題がないため、仕訳と支払予定を登録します。"
+    },
+    {
+      "invoice_key": "INV-02",
+      "file": "INV-02_サンプル不動産管理_DR-202701.pdf",
+      "vendor_id": "V002",
+      "decision": "post",
+      "extraction": {
+        "vendor_name": "サンプル不動産管理株式会社",
+        "invoice_no": "DR-202701",
+        "issue_date": "2026-12-01",
+        "due_date": "2026-12-25",
+        "period": "2027年1月分",
+        "registration_number": "T9100000000002",
+        "bank_account": {
+          "bank": "サンプル銀行",
+          "branch": "駅前支店",
+          "account_type": "普通",
+          "number": "0000002",
+          "holder": "サンプルフドウサンカンリ（カ"
+        },
+        "lines": [
+          {
+            "item": "賃料（事務所 201号室）2027年1月分",
+            "qty": 1,
+            "unit": "月",
+            "unit_price": 80000,
+            "amount": 80000,
+            "tax_rate": 10
+          },
+          {
+            "item": "共益費 2027年1月分",
+            "qty": 1,
+            "unit": "月",
+            "unit_price": 5000,
+            "amount": 5000,
+            "tax_rate": 10
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 85000,
+            "tax": 8500
+          }
+        ],
+        "total_incl_tax": 93500
+      },
+      "flags": [],
+      "actions": [
+        {
+          "type": "post_journal",
+          "payload": {
+            "date": "2026-12-01",
+            "description": "サンプル不動産管理株式会社 DR-202701 2027年1月分",
+            "lines": [
+              {
+                "side": "debit",
+                "account": "前払費用",
+                "amount": 93500,
+                "tax_category": null,
+                "note": "2027年1月分。消費税は役務提供月に計上する会社ルール"
+              },
+              {
+                "side": "credit",
+                "account": "未払金",
+                "amount": 93500,
+                "tax_category": null,
+                "note": null
+              }
+            ]
+          },
+          "reversible": true
+        },
+        {
+          "type": "schedule_payment",
+          "payload": {
+            "date": "2026-12-25",
+            "amount": 93500,
+            "vendor": "サンプル不動産管理株式会社",
+            "note": null,
+            "account": {
+              "bank": "サンプル銀行",
+              "branch": "駅前支店",
+              "account_type": "普通",
+              "number": "0000002",
+              "holder": "サンプルフドウサンカンリ（カ"
+            }
+          },
+          "reversible": true
+        }
+      ],
+      "rationale": "契約・振込先・登録番号・金額に問題がないため、仕訳と支払予定を登録します。"
+    },
+    {
+      "invoice_key": "INV-03",
+      "file": "INV-03_サンプル通信_DT-26110587.pdf",
+      "vendor_id": "V004",
+      "decision": "post",
+      "extraction": {
+        "vendor_name": "サンプル通信株式会社",
+        "invoice_no": "DT-26110587",
+        "issue_date": "2026-12-01",
+        "due_date": "2026-12-28",
+        "period": "2026年11月利用分",
+        "registration_number": "T7100000000004",
+        "bank_account": {
+          "bank": "サンプル銀行",
+          "branch": "本店",
+          "account_type": "普通",
+          "number": "0000004",
+          "holder": "サンプルツウシン（カ"
+        },
+        "lines": [
+          {
+            "item": "光回線（ビジネスプラン）2026年11月利用分",
+            "qty": 1,
+            "unit": "月",
+            "unit_price": 5000,
+            "amount": 5000,
+            "tax_rate": 10
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 5000,
+            "tax": 500
+          }
+        ],
+        "total_incl_tax": 5500
+      },
+      "flags": [],
+      "actions": [
+        {
+          "type": "post_journal",
+          "payload": {
+            "date": "2026-11-30",
+            "description": "サンプル通信株式会社 DT-26110587 2026年11月利用分",
+            "lines": [
+              {
+                "side": "debit",
+                "account": "通信費",
+                "amount": 5000,
+                "tax_category": "課税仕入10%",
+                "note": null
+              },
+              {
+                "side": "debit",
+                "account": "仮払消費税等",
+                "amount": 500,
+                "tax_category": null,
+                "note": null
+              },
+              {
+                "side": "credit",
+                "account": "未払金",
+                "amount": 5500,
+                "tax_category": null,
+                "note": null
+              }
+            ]
+          },
+          "reversible": true
+        },
+        {
+          "type": "schedule_payment",
+          "payload": {
+            "date": "2026-12-28",
+            "amount": 5500,
+            "vendor": "サンプル通信株式会社",
+            "note": null,
+            "account": {
+              "bank": "サンプル銀行",
+              "branch": "本店",
+              "account_type": "普通",
+              "number": "0000004",
+              "holder": "サンプルツウシン（カ"
+            }
+          },
+          "reversible": true
+        }
+      ],
+      "rationale": "契約・振込先・登録番号・金額に問題がないため、仕訳と支払予定を登録します。"
+    },
+    {
+      "invoice_key": "INV-04",
+      "file": "INV-04_サンプルクラウド_DC-2026-11-0193.pdf",
+      "vendor_id": "V003",
+      "decision": "hold",
+      "extraction": {
+        "vendor_name": "サンプルクラウド株式会社",
+        "invoice_no": "DC-2026-11-0193",
+        "issue_date": "2026-12-02",
+        "due_date": "2026-12-31",
+        "period": "2026年11月利用分",
+        "registration_number": "T8100000000003",
+        "bank_account": {
+          "bank": "サンプル信用金庫",
+          "branch": "本店",
+          "account_type": "普通",
+          "number": "0000003",
+          "holder": "サンプルクラウド（カ"
+        },
+        "lines": [
+          {
+            "item": "仮想サーバー（標準プラン）",
+            "qty": 2,
+            "unit": "台・月",
+            "unit_price": 3300,
+            "amount": 6600,
+            "tax_rate": 10
+          },
+          {
+            "item": "ストレージ（100GB単位）",
+            "qty": 2,
+            "unit": "単位・月",
+            "unit_price": 500,
+            "amount": 1000,
+            "tax_rate": 10
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 7600,
+            "tax": 760
+          }
+        ],
+        "total_incl_tax": 8360
+      },
+      "flags": [
+        {
+          "type": "unit_price_mismatch",
+          "severity": "高",
+          "message": "「仮想サーバー（標準プラン）」の単価が契約（3,000円）と違います（請求3,300円）。差額は税抜600円です。",
+          "detail": {
+            "item": "仮想サーバー（標準プラン）",
+            "invoice_unit_price": 3300,
+            "contract_unit_price": 3000,
+            "contract_id": "K003",
+            "qty": 2,
+            "difference_excl_tax": 600,
+            "difference_incl_tax": 660
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "draft_email",
+          "payload": {
+            "to": "サンプルクラウド株式会社",
+            "body": "件名：ご請求内容のご確認のお願い\n\nサンプルクラウド株式会社\nご担当者様\n\nいつもお世話になっております。株式会社サンプルカンパニーです。\nご送付いただいた請求書について、「仮想サーバー（標準プラン）」の単価が契約（3,000円）と違います（請求3,300円）。差額は税抜600円です。\n契約書の単価表と照らし合わせたところ相違がございましたので、ご確認のうえ、必要であれば訂正した請求書をお送りいただけますでしょうか。\n\nどうぞよろしくお願いいたします。\n\n株式会社サンプルカンパニー"
+          },
+          "reversible": true
+        }
+      ],
+      "rationale": "契約や読み取り内容と食い違いがあるため、仕訳を登録せず保留します。"
+    },
+    {
+      "invoice_key": "INV-05",
+      "file": "INV-05_サンプル商事_請求書（メール再送分）.pdf",
+      "vendor_id": "V001",
+      "decision": "skip",
+      "extraction": {
+        "vendor_name": "サンプル商事株式会社",
+        "invoice_no": "DS-2611-0042",
+        "issue_date": "2026-11-30",
+        "due_date": "2026-12-31",
+        "period": "2026年11月分",
+        "registration_number": "T0100000000001",
+        "bank_account": {
+          "bank": "サンプル銀行",
+          "branch": "サンプル支店",
+          "account_type": "普通",
+          "number": "0000001",
+          "holder": "サンプルシヨウジ（カ"
+        },
+        "lines": [
+          {
+            "item": "コピー用紙 A4（500枚×5冊）",
+            "qty": 3,
+            "unit": "箱",
+            "unit_price": 3200,
+            "amount": 9600,
+            "tax_rate": 10
+          },
+          {
+            "item": "トナーカートリッジ（黒）",
+            "qty": 1,
+            "unit": "個",
+            "unit_price": 12000,
+            "amount": 12000,
+            "tax_rate": 10
+          },
+          {
+            "item": "来客用お茶（500ml×24本）※",
+            "qty": 1,
+            "unit": "ケース",
+            "unit_price": 2000,
+            "amount": 2000,
+            "tax_rate": 8
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 21600,
+            "tax": 2160
+          },
+          {
+            "tax_rate": 8,
+            "base": 2000,
+            "tax": 160
+          }
+        ],
+        "total_incl_tax": 25920
+      },
+      "flags": [
+        {
+          "type": "duplicate",
+          "severity": "中",
+          "message": "INV-01 と同じ請求書です（取引先・請求番号・金額が一致）。",
+          "detail": {
+            "duplicate_of": "INV-01",
+            "match_on": [
+              "vendor_id",
+              "invoice_no",
+              "total_incl_tax"
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "record_duplicate",
+          "payload": {
+            "invoice_no": "DS-2611-0042",
+            "duplicate_of": "INV-01"
+          },
+          "reversible": true
+        }
+      ],
+      "rationale": "二重送付のため登録しません。"
+    },
+    {
+      "invoice_key": "INV-06",
+      "file": "INV-06_サンプル不動産管理_振込先変更のご案内.pdf",
+      "vendor_id": "V002",
+      "decision": "hold",
+      "extraction": {
+        "vendor_name": "サンプル不動産管理株式会社",
+        "invoice_no": "DR-202701-R",
+        "issue_date": "2026-12-03",
+        "due_date": "2026-12-25",
+        "period": "2027年1月分",
+        "registration_number": "T9100000000002",
+        "bank_account": {
+          "bank": "見本銀行",
+          "branch": "架空支店",
+          "account_type": "普通",
+          "number": "9999999",
+          "holder": "サンプルフドウサンカンリ（カ"
+        },
+        "lines": [
+          {
+            "item": "賃料（事務所 201号室）2027年1月分",
+            "qty": 1,
+            "unit": "月",
+            "unit_price": 80000,
+            "amount": 80000,
+            "tax_rate": 10
+          },
+          {
+            "item": "共益費 2027年1月分",
+            "qty": 1,
+            "unit": "月",
+            "unit_price": 5000,
+            "amount": 5000,
+            "tax_rate": 10
+          }
+        ],
+        "tax_breakdown": [
+          {
+            "tax_rate": 10,
+            "base": 85000,
+            "tax": 8500
+          }
+        ],
+        "total_incl_tax": 93500
+      },
+      "flags": [
+        {
+          "type": "bank_account_mismatch",
+          "severity": "高",
+          "message": "振込先が、登録してある口座と違います（金融機関：登録 サンプル銀行 → 請求書 見本銀行、支店：登録 駅前支店 → 請求書 架空支店、口座番号：登録 0000002 → 請求書 9999999）。なりすましのおそれがあるため、請求書に書かれた連絡先ではなく、登録してある電話番号（000-000-0002）に確認してください。",
+          "detail": {
+            "fields": [
+              "bank",
+              "branch",
+              "number"
+            ],
+            "invoice": {
+              "bank": "見本銀行",
+              "branch": "架空支店",
+              "account_type": "普通",
+              "number": "9999999",
+              "holder": "サンプルフドウサンカンリ（カ"
+            },
+            "registered": {
+              "bank": "サンプル銀行",
+              "branch": "駅前支店",
+              "account_type": "普通",
+              "number": "0000002",
+              "holder": "サンプルフドウサンカンリ（カ"
+            },
+            "tel": "000-000-0002"
+          }
+        }
+      ],
+      "actions": [],
+      "rationale": "契約や読み取り内容と食い違いがあるため、仕訳を登録せず保留します。"
+    }
+  ],
+  "events": [
+    "[司令塔] 請求書6件を受け付け、読み取り→法務→経理→総務の順に割り振り",
+    "[書類読み取り] 6件を読み取り、金額の整合性を確認",
+    "[法務] 契約単価・振込先の口座・登録番号・二重送付を照合し、要確認3件",
+    "[経理] 仕訳候補を3件作成（貸借一致を確認）",
+    "[総務] 支払予定を作成し、確認メールの下書き1件",
+    "[司令塔] 実行計画 S1-2026-12-04-34883347 をまとめた（登録3件・保留2件・見送り1件）",
+    "[審査] 書類から独立に見立てを出して計画と照合：一次確認済み"
+  ],
+  "review": {
+    "verdict": "一次確認済み",
+    "findings": [],
+    "reviewer_model": "offline-reviewer"
+  }
+}

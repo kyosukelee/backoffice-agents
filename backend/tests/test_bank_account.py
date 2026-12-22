@@ -55,7 +55,7 @@ def test_swapped_account_is_held_by_both_sides(swapped):
 
 @pytest.mark.parametrize("change,ok", [
     ({"holder": "サンプルツウシン(カ"}, True), ({"holder": "サンプルツゥシン（カ"}, True), ({"account_type": "普通預金"}, True),
-    ({"number": "００００００４"}, True), ({"number": "4"}, False), ({"holder": "サンプルツウシン（カ）"}, True),
+    ({"number": "００００００４"}, True), ({"number": "4"}, False), ({"holder": "サンプルツウシン（カ）"}, True), ({"holder": "サンプルツウシン"}, True),
     ({"bank": "見本銀行"}, False), ({"branch": "駅前支店"}, False)])
 def test_only_notation_differences_are_allowed(plan_s1, change, ok):
     ex = next(i for i in plan_s1.items if i.invoice_key == "INV-03").extraction.model_copy(deep=True)

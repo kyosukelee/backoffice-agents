@@ -7,7 +7,7 @@
   backoffice verify   plan.json                            正解データと突き合わせる
 
 AWS上の仕組みを動かすとき（infra/README.md）：
-  backoffice aws upload / start / show / approve / reject / ledger / audit / reset
+  backoffice aws user / upload / start / show / approve / reject / ledger / audit / reset
 """
 from __future__ import annotations
 
@@ -130,7 +130,11 @@ def cmd_verify(a):
 def cmd_aws(a):
     from .aws import commands as c
     r = c.Remote(a.region, Path(a.store))
-    if a.op == "upload":
+    if a.op == "user":
+        if not (a.email and a.name):
+            raise SystemExit("--email と --name を指定してください")
+        c.user(r, a.email, a.name)
+    elif a.op == "upload":
         c.upload(r, Path(a.samples))
     elif a.op == "start":
         c.start(r, a.date)
@@ -142,6 +146,8 @@ def cmd_aws(a):
     elif a.op in ("approve", "reject"):
         if not a.by:
             raise SystemExit("--by で名前を指定してください")
+        if a.op == "reject" and not a.reason:
+            raise SystemExit("--reason で理由を指定してください")
         c.decide(r, a.run, a.by, a.op, a.reason)
     elif a.op == "ledger":
         c.ledger(r)
@@ -164,9 +170,10 @@ def main(argv=None):
     s = sub.add_parser("execute"); s.add_argument("plan"); s.add_argument("approval"); s.set_defaults(fn=cmd_execute)
     s = sub.add_parser("verify"); s.add_argument("plan"); s.set_defaults(fn=cmd_verify)
     s = sub.add_parser("aws")
-    s.add_argument("op", choices=["upload", "start", "show", "approve", "reject", "ledger", "audit", "reset"])
+    s.add_argument("op", choices=["user", "upload", "start", "show", "approve", "reject", "ledger", "audit", "reset"])
     s.add_argument("--region", default="ap-southeast-2"); s.add_argument("--run", help="省略すると直近の実行")
     s.add_argument("--date", default="2026-12-04"); s.add_argument("--by"); s.add_argument("--reason", default="")
+    s.add_argument("--email"); s.add_argument("--name")
     s.add_argument("--out", help="計画をファイルにも保存する"); s.set_defaults(fn=cmd_aws)
     a = p.parse_args(argv)
     a.fn(a)

@@ -17,8 +17,11 @@ AWS CDK（TypeScript）による構成管理です。計画から実行までを
 | Planner（作成） | 書き込み | − | − | 追記 | 作成用だけ |
 | Reviewer（審査） | 読み取り・更新 | − | − | 追記 | 審査用だけ |
 | RequestApproval | 読み取り・更新 | − | − | 追記 | − |
-| Approve（代表が呼ぶ） | 読み取り・更新 | **書き込み** | − | 追記 | − |
+| Approve（代表が画面から呼ぶ） | 読み取り・更新 | **書き込み** | − | 追記 | − |
+| Web（画面用のAPI） | 読み取り | − | 読み取り | 追記・読み取り | − |
 | Executor（実行係） | 読み取り・更新 | 読み取り | **書き込み** | 追記 | − |
+
+画面は CloudFront、ログインは Cognito、API は API Gateway です。API はすべてログインが必要で、承認の受付だけは Web を通らず Approve に直接つながります。
 
 監査ログの更新と削除は、すべての Lambda で明示的に拒否しています。DynamoDB の PutItem は同じキーの行を上書きできてしまい、IAM だけでは防げないため、キーを毎回新しく作り、「まだない行にだけ書く」という条件を付けています。
 
@@ -65,6 +68,16 @@ npx cdk deploy
 
 ### 3. 動かす
 
+最初の1回だけ、請求書をS3に置き、代表のアカウントを作ります。仮のパスワードがメールで届くので、表示された「画面」のURLを開いてログインし、新しいパスワード（12文字以上、英大文字・小文字・数字を含む）を決めてください。
+
+```powershell
+cd C:\dev\backoffice-agents\backend
+backoffice aws upload
+backoffice aws user --email "<メールアドレス>" --name "見本 太郎"
+```
+
+画面で「新しく計画を作る」→ 6件を確認 →「承認して実行する」と進みます。同じことはコマンドでもできます。
+
 ```powershell
 backoffice aws upload                        # 請求書とマスタをS3に置く（正解データは送らない）
 backoffice aws start                         # 計画と一次確認。承認待ちで止まる
@@ -88,6 +101,8 @@ backoffice aws audit                         # 監査ログ
 npm run bundle
 npx cdk deploy
 ```
+
+`npm run bundle` は、画面（`frontend/dist`）と Lambda の一式（`.build/lambda`）の両方を作ります。
 
 ## 片付け
 

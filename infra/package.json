@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "bundle": "node scripts/bundle-lambda.mjs",
+    "bundle": "node scripts/bundle-web.mjs && node scripts/bundle-lambda.mjs",
     "check": "tsc --noEmit",
     "test": "node --require ts-node/register --test test/stack.test.ts"
   },

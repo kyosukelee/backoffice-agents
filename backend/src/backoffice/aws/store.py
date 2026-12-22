@@ -45,9 +45,9 @@ class DynamoStore:
         return cls(e["PLANS_TABLE"], e["APPROVALS_TABLE"], e["LEDGER_TABLE"], e["AUDIT_TABLE"], run_id)
 
     # ------------------------------------------------------------ 計画
-    def put_plan(self, plan: ExecutionPlan, status: str) -> None:
+    def put_plan(self, plan: ExecutionPlan, status: str, **fields) -> None:
         self.plans.put_item(Item={"run_id": self.run_id, "plan": plan.model_dump_json(), "plan_hash": plan_hash(plan),
-                                  "status": status, "updated_at": now()})
+                                  "status": status, "updated_at": now(), **fields})
 
     def get_plan(self) -> tuple[ExecutionPlan, dict]:
         item = self.plans.get_item(Key={"run_id": self.run_id}, ConsistentRead=True).get("Item")
@@ -55,13 +55,18 @@ class DynamoStore:
             raise KeyError(f"計画が見つかりません：{self.run_id}")
         return ExecutionPlan.model_validate_json(item["plan"]), item
 
-    def set_status(self, status: str, **fields) -> None:
+    def set_status(self, status: str, expect: str | None = None, **fields) -> None:
+        """expect を渡すと、いまの状態がそれと同じときだけ書き換える。"""
         names, values, sets = {}, {}, []
         for i, (k, v) in enumerate({"status": status, "updated_at": now(), **fields}.items()):
             names[f"#{i}"], values[f":{i}"] = k, v
             sets.append(f"#{i} = :{i}")
+        cond = {}
+        if expect is not None:
+            values[":expect"] = expect
+            cond["ConditionExpression"] = "#0 = :expect"   # #0 は status
         self.plans.update_item(Key={"run_id": self.run_id}, UpdateExpression="SET " + ", ".join(sets),
-                               ExpressionAttributeNames=names, ExpressionAttributeValues=values)
+                               ExpressionAttributeNames=names, ExpressionAttributeValues=values, **cond)
 
     # ------------------------------------------------------------ 承認
     def put_approval(self, ap: Approval) -> None:

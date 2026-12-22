@@ -4,7 +4,7 @@
 
 **エージェントが作るのは計画まで。実行するのは、代表が承認した計画だけ**という設計にしています。この方針はプロンプトの約束ではなく、AWSの権限設計（IAM）で強制します。
 
-> 開発中です。シナリオ1（請求書の処理）は手元で最後まで動き、AWSに配置するコードもできています。実際のAWSとBedrockでの動作確認はこれからです。
+> 開発中です。シナリオ1（請求書の処理）は手元で最後まで動き、AWSに配置するコードもできています。AWSとBedrockでも計画から承認・実行まで動作を確認しています。画面はAWSへの配置をこれから行います。
 
 ## 何ができるか
 
@@ -44,7 +44,7 @@ AWS（シドニーリージョン）のサーバーレス構成です。
 | `sample-data/` | 架空の会社のサンプル書類、マスタ、正解データ |
 | `infra/` | AWS CDK と、AWSでの動かし方。[infra/README.md](infra/README.md) |
 | `backend/` | エージェント（LangGraph）と実行係。使い方は [backend/README.md](backend/README.md) |
-| `frontend/` | 画面（これから） |
+| `frontend/` | 画面（React）。[frontend/README.md](frontend/README.md) |
 
 ## 進み具合
 
@@ -53,8 +53,9 @@ AWS（シドニーリージョン）のサーバーレス構成です。
 - [x] シナリオ3のサンプルデータ
 - [x] シナリオ1の実装（エージェント・審査・実行係・監査ログ。オフライン版で検証済み）
 - [x] AWSに配置するコード（CDK・Step Functions・Lambda）
-- [ ] 実際のAWSとBedrockでの動作確認
-- [ ] 画面とログイン（React・API Gateway・Cognito）
+- [x] 実際のAWSとBedrockでの動作確認
+- [x] 画面とログイン（React・API Gateway・Cognito）のコード
+- [ ] 画面をAWSに配置して確認
 - [ ] シナリオ2・3の実装
 - [ ] 公開デモ
 
