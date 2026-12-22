@@ -49,7 +49,7 @@ def _service_month(period: str | None) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def build_graph(master: MasterData, creator: LLM, reviewer: LLM):
+def build_graph(master: MasterData, creator: LLM):
     accounts = R.rules()["chart_of_accounts"]["expense"]
 
     # ------------------------------------------------------------ 司令塔
@@ -188,47 +188,9 @@ def build_graph(master: MasterData, creator: LLM, reviewer: LLM):
         return {"plan": plan, "events": [f"[司令塔] 実行計画 {plan_id} をまとめた（登録{sum(i.decision == 'post' for i in items)}件・"
                                          f"保留{sum(i.decision == 'hold' for i in items)}件・見送り{sum(i.decision == 'skip' for i in items)}件）"]}
 
-    # ------------------------------------------------------------ 審査
-    def review(state: State):
-        plan = state["plan"]
-        contracts = [dict(c, vendor_name=next(v["name"] for v in master.vendors if v["id"] == c["vendor_id"]))
-                     for c in master.contracts]
-        rules_text = json.dumps(R.rules()["company_rules"], ensure_ascii=False)
-        findings: list[ReviewFinding] = []
-        earlier: list[dict] = []
-        # 第1段階：作成エージェントの判断を見ずに、書類だけから見立てを出す
-        for f in map(Path, state["files"]):
-            view = reviewer.independent_check(f.read_bytes(), f.name, contracts, earlier, rules_text)
-            earlier.append({"invoice_no": view.invoice_no, "total_incl_tax": view.total_incl_tax})
-            item = next(i for i in plan.items if i.file == f.name)
-            # 第2段階：見立てと計画をコードで突き合わせる
-            if view.total_incl_tax != item.extraction.total_incl_tax:
-                findings.append(ReviewFinding(invoice_key=item.invoice_key, severity="高",
-                                              message=f"合計額の読み取りが一致しません（審査{view.total_incl_tax:,}円）。"))
-            if view.expected_decision != item.decision:
-                findings.append(ReviewFinding(invoice_key=item.invoice_key, severity="高",
-                                              message=f"扱いの判断が一致しません（審査は{view.expected_decision}）。"
-                                                      + " ".join(view.concerns)))
-        for item in plan.items:
-            for a in item.actions:
-                if a.type == "post_journal":
-                    d = sum(l["amount"] for l in a.payload["lines"] if l["side"] == "debit")
-                    c = sum(l["amount"] for l in a.payload["lines"] if l["side"] == "credit")
-                    if d != c:
-                        findings.append(ReviewFinding(invoice_key=item.invoice_key, severity="高", message="仕訳の貸借が一致しません。"))
-                if a.type == "schedule_payment" and R.is_bank_closed(date.fromisoformat(a.payload["date"])):
-                    findings.append(ReviewFinding(invoice_key=item.invoice_key, severity="高", message="支払日が金融機関の休業日です。"))
-            if any(f.type == "related_party" for f in item.flags):
-                findings.append(ReviewFinding(invoice_key=item.invoice_key, severity="中",
-                                              message="代表との取引です。取引条件の妥当性を代表の判断として記録してください。"))
-        verdict = "異議あり" if any(f.severity == "高" for f in findings) else "一次確認済み"
-        plan = plan.model_copy(update={"review": ReviewResult(verdict=verdict, findings=findings,
-                                                              reviewer_model=reviewer.model_id)})
-        return {"plan": plan, "events": [f"[審査] 書類から独立に見立てを出して計画と照合：{verdict}"]}
-
     g = StateGraph(State)
     for name, fn in [("conductor", conductor), ("reader", reader), ("legal", legal), ("accounting", accounting),
-                     ("general_affairs", general_affairs), ("assemble", assemble), ("review", review)]:
+                     ("general_affairs", general_affairs), ("assemble", assemble)]:
         g.add_node(name, fn)
     g.add_edge(START, "conductor")
     g.add_edge("conductor", "reader")
@@ -236,13 +198,57 @@ def build_graph(master: MasterData, creator: LLM, reviewer: LLM):
     g.add_edge("legal", "accounting")
     g.add_edge("accounting", "general_affairs")
     g.add_edge("general_affairs", "assemble")
-    g.add_edge("assemble", "review")
-    g.add_edge("review", END)
+    g.add_edge("assemble", END)
     return g.compile()
 
 
-def run(sample_dir: Path, processing_date: date, creator: LLM, reviewer: LLM) -> ExecutionPlan:
-    master = MasterData.load(sample_dir)
-    graph = build_graph(master, creator, reviewer)
+def create_plan(sample_dir: Path, processing_date: date, creator: LLM) -> ExecutionPlan:
+    """作成エージェントの担当分。審査はまだ付いていない。"""
+    graph = build_graph(MasterData.load(sample_dir), creator)
     out = graph.invoke({"sample_dir": str(sample_dir), "processing_date": processing_date, "events": []})
     return out["plan"].model_copy(update={"events": out["events"]})
+
+
+def review_plan(sample_dir: Path, plan: ExecutionPlan, reviewer: LLM) -> ExecutionPlan:
+    """審査エージェントの担当分。計画の中身は変えず、審査結果だけを付ける。
+
+    AWSでは作成と別の Lambda・別の権限で動かし、作成側のモデルは呼べないようにする。
+    """
+    master = MasterData.load(sample_dir)
+    names = {v["id"]: v["name"] for v in master.vendors}
+    contracts = [dict(c, vendor_name=names[c["vendor_id"]]) for c in master.contracts]
+    rules_text = json.dumps(R.rules()["company_rules"], ensure_ascii=False)
+    findings: list[ReviewFinding] = []
+
+    def find(key, severity, message):
+        findings.append(ReviewFinding(invoice_key=key, severity=severity, message=message))
+
+    earlier: list[dict] = []
+    for item in plan.items:
+        # 第1段階：作成エージェントの判断を見ずに、書類だけから見立てを出す
+        pdf = (sample_dir / "scenario1" / "invoices" / item.file).read_bytes()
+        view = reviewer.independent_check(pdf, item.file, contracts, earlier, rules_text)
+        earlier.append({"invoice_no": view.invoice_no, "total_incl_tax": view.total_incl_tax})
+        # 第2段階：見立てと計画をコードで突き合わせる
+        if view.total_incl_tax != item.extraction.total_incl_tax:
+            find(item.invoice_key, "高", f"合計額の読み取りが一致しません（審査{view.total_incl_tax:,}円）。")
+        if view.expected_decision != item.decision:
+            find(item.invoice_key, "高", f"扱いの判断が一致しません（審査は{view.expected_decision}）。" + " ".join(view.concerns))
+        for a in item.actions:
+            if a.type == "post_journal":
+                lines = a.payload["lines"]
+                if (sum(l["amount"] for l in lines if l["side"] == "debit")
+                        != sum(l["amount"] for l in lines if l["side"] == "credit")):
+                    find(item.invoice_key, "高", "仕訳の貸借が一致しません。")
+            if a.type == "schedule_payment" and R.is_bank_closed(date.fromisoformat(a.payload["date"])):
+                find(item.invoice_key, "高", "支払日が金融機関の休業日です。")
+        if any(f.type == "related_party" for f in item.flags):
+            find(item.invoice_key, "中", "代表との取引です。取引条件の妥当性を代表の判断として記録してください。")
+    verdict = "異議あり" if any(f.severity == "高" for f in findings) else "一次確認済み"
+    return plan.model_copy(update={
+        "review": ReviewResult(verdict=verdict, findings=findings, reviewer_model=reviewer.model_id),
+        "events": plan.events + [f"[審査] 書類から独立に見立てを出して計画と照合：{verdict}"]})
+
+
+def run(sample_dir: Path, processing_date: date, creator: LLM, reviewer: LLM) -> ExecutionPlan:
+    return review_plan(sample_dir, create_plan(sample_dir, processing_date, creator), reviewer)

@@ -12,6 +12,7 @@ dist/
 
 # AWS CDK
 cdk.out/
+infra/.build/
 cdk.context.json
 
 # 環境ごとの設定・秘密情報

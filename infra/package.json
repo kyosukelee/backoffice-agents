@@ -1,0 +1,20 @@
+{
+  "name": "backoffice-agents-infra",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "bundle": "node scripts/bundle-lambda.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --require ts-node/register --test test/stack.test.ts"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1149.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

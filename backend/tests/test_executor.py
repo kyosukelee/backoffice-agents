@@ -67,3 +67,14 @@ def test_audit_log_records_every_step(plan_copy, samples_copy, tmp_path):
     assert actions[-1] == "execute_complete"
     assert actions.count("post_journal") == 3
     assert store.audit_records()[0]["actor"] == "見本 太郎"
+
+
+def test_replanned_invoices_cannot_be_posted_twice(plan_copy, samples_copy, tmp_path):
+    """文面などが違う計画を作り直して承認しても、同じ請求書は二重に登録されない。"""
+    store = LocalStore(tmp_path / "ledger")
+    execute(plan_copy, approve(plan_copy, "見本 太郎", store), store, samples_copy)
+    again = plan_copy.model_copy(deep=True)
+    again.items[0].rationale = "作り直した計画"
+    with pytest.raises(AlreadyExecuted):
+        execute(again, approve(again, "見本 太郎", store), store, samples_copy)
+    assert len(store.load()["journals"]) == 3

@@ -14,6 +14,7 @@
 | `src/backoffice/plan.py` | 実行計画のハッシュと元データの指紋 |
 | `src/backoffice/executor.py` | 実行係と監査ログ |
 | `src/backoffice/cli.py` | 手元で一連の流れを動かすコマンド |
+| `src/backoffice/aws/` | Lambda の処理、DynamoDB の保存先、AWS上の仕組みを操作するコマンド |
 
 ## 安全装置
 
@@ -22,7 +23,7 @@
 - 実行係は、次のどれかに当たれば何も書き込まずに止まる
   - 承認後に計画が書き換わった
   - 計画を作った後に元データ（請求書・マスタ・契約）が変わった
-  - 同じ承認ですでに実行した
+  - 同じ承認ですでに実行した、または同じ取引先・請求番号の仕訳がすでにある
 - 監査ログは追記だけ
 
 ## 動かし方（Windows PowerShell）
@@ -39,6 +40,7 @@ pytest
 # 一連の流れ（オフライン版）
 backoffice plan --llm offline --out plan.json
 backoffice show plan.json
+backoffice verify plan.json
 backoffice approve plan.json --by "見本 太郎"
 backoffice execute plan.json approval.json
 ```
@@ -52,9 +54,12 @@ AWSの認証情報を設定したうえで、`--llm bedrock` を指定します�
 | 環境変数 | 既定値 |
 | --- | --- |
 | `BEDROCK_REGION` | `ap-southeast-2` |
-| `CREATOR_MODEL_ID` | `au.anthropic.claude-haiku-5-5` |
-| `REVIEWER_MODEL_ID` | `au.anthropic.claude-sonnet-5-5` |
+| `CREATOR_MODEL_ID` | `au.anthropic.claude-haiku-4-5-20251001-v1:0` |
+| `REVIEWER_MODEL_ID` | `au.anthropic.claude-sonnet-4-6` |
 
 ```powershell
 backoffice plan --llm bedrock --out plan.json
+backoffice verify plan.json
 ```
+
+AWSへの配置と動かし方は [infra/README.md](../infra/README.md) を参照してください。

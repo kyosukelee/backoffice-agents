@@ -44,11 +44,12 @@
 - AWS（シドニー）のサーバーレス構成
 - LangGraph（Python）で計画まで作り、承認待ちと実行は Step Functions のタスクトークン待ちで行う
 - モデルは Bedrock の Converse API で呼び、モデルIDは設定値にする
-  - 作成：`au.anthropic.claude-haiku-5-5`
-  - 審査：`au.anthropic.claude-sonnet-5-5`
+  - 作成：`au.anthropic.claude-haiku-4-5-20251001-v1:0`
+  - 審査：`au.anthropic.claude-sonnet-4-6`
 - エージェントの Lambda には模擬会計への書き込み権限を与えない。書き込めるのは実行係の Lambda だけ
-- 監査ログは追記だけを許可し、更新と削除は IAM で拒否する
-- 実行ごとに一意の ID を持たせ、二重実行を防ぐ
+- 監査ログは追記だけにする。更新と削除は IAM で拒否し、上書きは「まだない行にだけ書く」条件で防ぐ
+- 実行ごとの ID と、取引先＋請求番号のキーで、二重実行と二重登録を防ぐ
+- 作成・審査・承認・実行を別々の Lambda に分け、それぞれ違う権限を持たせる（詳しくは `infra/README.md`）
 
 ## 範囲外
 

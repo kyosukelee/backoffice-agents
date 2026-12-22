@@ -3,10 +3,9 @@
 実行の前に次の3つを確かめ、1つでも合わなければ何も書き込まない。
 1. 計画のハッシュが承認時と同じか（承認後の書き換えを防ぐ）
 2. 元データ（請求書・マスタ・契約）が計画を作ったときと同じか
-3. 同じ承認ですでに実行していないか（二重実行を防ぐ）
+3. 同じ承認ですでに実行していないか。また、同じ取引先・請求番号の仕訳がすでにないか（二重登録を防ぐ）
 
-ここでは手元のJSONファイルを模擬の会計システムとして使う。AWS上では DynamoDB に置き換え、
-監査ログの更新・削除は IAM で拒否する。
+LocalStore は手元のJSONファイルを模擬の会計システムとして使う。AWS上では aws/store.py の DynamoStore を使う。
 """
 from __future__ import annotations
 
@@ -35,6 +34,28 @@ class AlreadyExecuted(ExecutionRefused):
     pass
 
 
+KIND_OF = {"post_journal": "journals", "schedule_payment": "payments",
+           "draft_email": "email_drafts", "record_duplicate": "duplicates"}
+ACTION_OF = {v: k for k, v in KIND_OF.items()}
+ALREADY = "この計画はすでに実行済みか、同じ請求書の仕訳がすでに登録されています。"
+
+
+def build_records(plan: ExecutionPlan, execution_id: str) -> list[tuple[str, dict]]:
+    """実行計画から、模擬会計に書き込む行を作る。仕訳と支払は「登録」と判断した請求書だけ。"""
+    out = []
+    for item in plan.items:
+        for a in item.actions:
+            kind = KIND_OF[a.type]
+            rec = {"execution_id": execution_id, "invoice_key": item.invoice_key, **a.payload}
+            if kind in ("journals", "payments"):
+                if item.decision != "post":
+                    continue
+                # 計画を作り直しても、同じ請求書は1回しか登録できないようにするためのキー
+                rec["natural_key"] = f"{item.vendor_id}#{item.extraction.invoice_no}"
+            out.append((kind, rec))
+    return out
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -58,6 +79,19 @@ class LocalStore:
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(self.ledger_path)
 
+    def commit(self, execution_id: str, records: list[tuple[str, dict]], plan_id: str, actor: str) -> None:
+        """すべての書き込みをまとめて行う。二重なら何も書かずに AlreadyExecuted を出す。"""
+        data = self.load()
+        posted = {r["natural_key"] for k in ("journals", "payments") for r in data[k]}
+        if execution_id in data["executions"] or any(r.get("natural_key") in posted for _, r in records):
+            raise AlreadyExecuted(ALREADY)
+        for kind, rec in records:
+            data[kind].append(rec)
+        data["executions"].append(execution_id)
+        self._save(data)
+        for kind, rec in records:
+            self.audit(actor, ACTION_OF[kind], rec["invoice_key"], {"execution_id": execution_id})
+
     def audit(self, actor: str, action: str, target: str, detail: dict | None = None) -> None:
         """監査ログは追記だけ。既存の行を書き換える関数は用意しない。"""
         rec = {"at": _now(), "actor": actor, "action": action, "target": target, "detail": detail or {}}
@@ -70,7 +104,7 @@ class LocalStore:
         return [json.loads(l) for l in self.audit_path.read_text(encoding="utf-8").splitlines() if l]
 
 
-def approve(plan: ExecutionPlan, approved_by: str, store: LocalStore,
+def approve(plan: ExecutionPlan, approved_by: str, store,
             viewed_items: list[str] | None = None) -> Approval:
     """代表の承認。承認した時点の計画のハッシュを記録する。"""
     ap = Approval(plan_id=plan.plan_id, plan_hash=plan_hash(plan), approved_by=approved_by, approved_at=_now())
@@ -80,7 +114,7 @@ def approve(plan: ExecutionPlan, approved_by: str, store: LocalStore,
     return ap
 
 
-def execute(plan: ExecutionPlan, approval: Approval, store: LocalStore, sample_dir: Path) -> dict:
+def execute(plan: ExecutionPlan, approval: Approval, store, sample_dir: Path) -> dict:
     actor = "実行係"
     # 1. 承認後の書き換え
     current = plan_hash(plan)
@@ -95,29 +129,14 @@ def execute(plan: ExecutionPlan, approval: Approval, store: LocalStore, sample_d
     if missing or source_fingerprint(files) != plan.source_fingerprint:
         store.audit(actor, "refuse", plan.plan_id, {"reason": "source_changed", "missing": missing})
         raise SourceChanged("計画を作った後に元データが変わっています。代表の確認に戻します。")
-    # 3. 二重実行
-    data = store.load()
+    # 3. 二重実行（確認と書き込みは commit の中でまとめて行う）
     execution_id = f"{plan.plan_id}:{current[:16]}"
-    if execution_id in data["executions"]:
+    records = build_records(plan, execution_id)
+    try:
+        store.commit(execution_id, records, plan.plan_id, actor)
+    except AlreadyExecuted:
         store.audit(actor, "refuse", plan.plan_id, {"reason": "already_executed", "execution_id": execution_id})
-        raise AlreadyExecuted("この承認による実行はすでに完了しています。")
-
-    counts = {"journals": 0, "payments": 0, "email_drafts": 0, "duplicates": 0}
-    for item in plan.items:
-        for a in item.actions:
-            rec = {"execution_id": execution_id, "invoice_key": item.invoice_key, **a.payload}
-            if a.type == "post_journal" and item.decision == "post":
-                data["journals"].append(rec); counts["journals"] += 1
-            elif a.type == "schedule_payment" and item.decision == "post":
-                data["payments"].append(rec); counts["payments"] += 1
-            elif a.type == "draft_email":
-                data["email_drafts"].append(rec); counts["email_drafts"] += 1
-            elif a.type == "record_duplicate":
-                data["duplicates"].append(rec); counts["duplicates"] += 1
-            else:
-                continue
-            store.audit(actor, a.type, item.invoice_key, {"execution_id": execution_id})
-    data["executions"].append(execution_id)
-    store._save(data)
+        raise
+    counts = {k: sum(1 for kind, _ in records if kind == k) for k in KIND_OF.values()}
     store.audit(actor, "execute_complete", plan.plan_id, {"execution_id": execution_id, **counts})
     return {"execution_id": execution_id, **counts}

@@ -1,0 +1,3 @@
+# boto3 は Lambda に最初から入っている。pdfplumber はオフライン版でしか使わないので載せない。
+langgraph>=1.0,<2
+pydantic>=2.7,<3
