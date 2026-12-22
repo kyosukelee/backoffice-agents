@@ -10,7 +10,7 @@ export function enter(root: Root): Promise<Api> {
         <p className="company">株式会社サンプルカンパニー</p>
         <h1>バックオフィスAIエージェント</h1>
         <p className="tag">見本版</p>
-        <p>エージェントが作った請求書の計画を、代表として確認し、承認か差し戻しを試せます。会社も請求書もすべて架空です。</p>
+        <p>代表一人で運営する会社（一人法人）のための仕組みです。複数のAIが分担して確かめた請求書の計画を、代表として確認し、承認か差し戻しを試せます。会社も請求書もすべて架空です。</p>
         <dl>
           <div><dt>見本のアカウント</dt><dd>taro@example.com</dd></div>
           <div><dt>役割</dt><dd>代表 見本 太郎（最終承認ができる人）</dd></div>
