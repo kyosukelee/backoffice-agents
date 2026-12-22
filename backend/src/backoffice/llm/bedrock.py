@@ -29,9 +29,10 @@ _EMAIL_SYSTEM = (
 )
 _REVIEW_SYSTEM = (
     "あなたは審査エージェントです。作成エージェントの判断は見せられていません。添付の請求書と、"
-    "契約の単価表・これまでに受け取った請求書の一覧・社内ルールだけから、この請求書をどう扱うべきかを独立に判断し、"
+    "契約の単価表と登録してある振込先・これまでに受け取った請求書の一覧・社内ルールだけから、この請求書をどう扱うべきかを独立に判断し、"
     "independent_view ツールで返してください。decision は post（登録してよい）、hold（人の確認が必要）、"
     "skip（登録しない。二重送付など）のいずれかです。契約の単価と請求の単価が違えば hold、"
+    "請求書の振込先が registered_bank_account（登録してある口座）と違えば hold、"
     "同じ請求番号・金額の請求書をすでに受け取っていれば skip とし、どちらにも当たらず問題がなければ post とします。"
 )
 
@@ -131,7 +132,7 @@ class BedrockLLM:
             "required": ["invoice_no", "total_incl_tax", "decision", "concerns"]}
         tool = {"name": "independent_view", "description": "請求書の扱いについての独立した見立てを記録する",
                 "inputSchema": {"json": schema}}
-        text = (f"契約の単価表：{json.dumps(contracts, ensure_ascii=False)}\n"
+        text = (f"契約の単価表と、登録してある振込先：{json.dumps(contracts, ensure_ascii=False)}\n"
                 f"これまでに受け取った請求書：{json.dumps(earlier, ensure_ascii=False)}\n"
                 f"社内ルール：{rules_text}")
 

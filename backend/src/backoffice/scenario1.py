@@ -20,9 +20,9 @@ from .llm import LLM
 from .plan import source_fingerprint
 from .schemas import (Action, ExecutionPlan, Flag, InvoiceExtraction, JournalLine, PlanItem, ReviewFinding,
                       ReviewResult)
-from .tools import MasterData, check_arithmetic, check_prices, check_registration, find_duplicate
+from .tools import MasterData, check_arithmetic, check_bank_account, check_prices, check_registration, find_duplicate, registered_account
 
-BLOCKING = {"unit_price_mismatch", "extraction_inconsistent", "registration_not_found", "item_not_in_contract",
+BLOCKING = {"unit_price_mismatch", "bank_account_mismatch", "extraction_inconsistent", "registration_not_found", "item_not_in_contract",
             "no_contract", "unknown_vendor"}
 
 
@@ -80,6 +80,8 @@ def build_graph(master: MasterData, creator: LLM):
                 flags[k].append(Flag(type="unknown_vendor", severity="高",
                                      message=f"「{ex.vendor_name}」は取引先マスタにありません。"))
                 continue
+            # 二重送付でも見る。口座だけ差し替えた「再送」に気づけるようにするため
+            flags[k] += check_bank_account(v, ex)
             dup = find_duplicate(ex, v["id"], seen)
             if dup:
                 flags[k].append(Flag(type="duplicate", severity="中",
@@ -94,7 +96,7 @@ def build_graph(master: MasterData, creator: LLM):
                                      message=f"代表との取引です（{v['related_to_representative']}）。"))
         n = sum(1 for fs in flags.values() for f in fs if f.type in BLOCKING | {"duplicate"})
         return {"vendor_ids": vendor_ids, "flags": flags,
-                "events": [f"[法務] 契約単価・登録番号・二重送付を照合し、要確認{n}件"]}
+                "events": [f"[法務] 契約単価・振込先の口座・登録番号・二重送付を照合し、要確認{n}件"]}
 
     # ------------------------------------------------------------ 経理
     def accounting(state: State):
@@ -141,6 +143,8 @@ def build_graph(master: MasterData, creator: LLM):
                 actions[k].append(Action(type="record_duplicate", payload={"invoice_no": ex.invoice_no,
                                          "duplicate_of": next(f.detail["duplicate_of"] for f in flags if f.type == "duplicate")}))
                 continue
+            if any(f.type == "bank_account_mismatch" for f in flags):
+                continue  # 送り主が本物かわからないので、返信の下書きは作らない。登録してある電話番号で確認する
             mismatch = [f for f in flags if f.type == "unit_price_mismatch"]
             if mismatch:
                 issue = " ".join(f.message for f in mismatch)
@@ -161,7 +165,9 @@ def build_graph(master: MasterData, creator: LLM):
                     pay = R.previous_business_day(ex.due_date)
                     note = None if pay == ex.due_date else f"支払期限{ex.due_date.month}月{ex.due_date.day}日は金融機関の休業日のため前営業日"
                     actions[k].append(Action(type="schedule_payment", reversible=True, payload={
-                        "date": pay.isoformat(), "amount": ex.total_incl_tax, "vendor": ex.vendor_name, "note": note}))
+                        "date": pay.isoformat(), "amount": ex.total_incl_tax, "vendor": ex.vendor_name, "note": note,
+                        # 請求書の記載ではなく、マスタに登録してある口座を使う
+                        "account": registered_account(master.find_vendor(ex.vendor_name)).model_dump()}))
         return {"actions": actions, "events": [f"[総務] 支払予定を作成し、確認メールの下書き{drafts}件"]}
 
     # ------------------------------------------------------------ 計画のとりまとめ（司令塔）
@@ -176,7 +182,7 @@ def build_graph(master: MasterData, creator: LLM):
             elif any(x.type in BLOCKING for x in flags):
                 decision, why = "hold", "契約や読み取り内容と食い違いがあるため、仕訳を登録せず保留します。"
             else:
-                decision, why = "post", "契約・登録番号・金額に問題がないため、仕訳と支払予定を登録します。"
+                decision, why = "post", "契約・振込先・登録番号・金額に問題がないため、仕訳と支払予定を登録します。"
             items.append(PlanItem(invoice_key=k, file=f.name, vendor_id=state["vendor_ids"].get(k), decision=decision,
                                   extraction=state["extractions"][k], flags=flags,
                                   actions=state["actions"].get(k, []), rationale=why))
@@ -215,8 +221,10 @@ def review_plan(sample_dir: Path, plan: ExecutionPlan, reviewer: LLM) -> Executi
     AWSでは作成と別の Lambda・別の権限で動かし、作成側のモデルは呼べないようにする。
     """
     master = MasterData.load(sample_dir)
-    names = {v["id"]: v["name"] for v in master.vendors}
-    contracts = [dict(c, vendor_name=names[c["vendor_id"]]) for c in master.contracts]
+    vendors = {v["id"]: v for v in master.vendors}
+    contracts = [dict(c, vendor_name=vendors[c["vendor_id"]]["name"],
+                      registered_bank_account=registered_account(vendors[c["vendor_id"]]).model_dump())
+                 for c in master.contracts]
     rules_text = json.dumps(R.rules()["company_rules"], ensure_ascii=False)
     findings: list[ReviewFinding] = []
 

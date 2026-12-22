@@ -11,8 +11,8 @@ from datetime import date
 
 import pdfplumber
 
-from ..schemas import IndependentView, InvoiceExtraction, LineItem, TaxBreakdown
-from ..tools import normalize_item
+from ..schemas import BankAccount, IndependentView, InvoiceExtraction, LineItem, TaxBreakdown
+from ..tools import check_bank_account, normalize_item
 
 _ACCOUNT_KEYWORDS = [
     ("お茶", "会議費"), ("コピー用紙", "消耗品費"), ("トナー", "消耗品費"),
@@ -48,6 +48,7 @@ def parse_invoice_pdf(pdf_bytes: bytes, vendor_names: list[str]) -> InvoiceExtra
                  for m in re.finditer(r"(\d+)%対象.*?税抜 ([\d,]+) 消費税(?:相当額)? ([\d,]+)", text)]
     due = find(r"お支払期限：(\d{4})年(\d{1,2})月(\d{1,2})日")
     reg = find(r"登録番号：(T\d{13})")
+    acct = find(r"お振込先\s*\n(\S+) (\S+) (\S+) (\d+) (.+)")
     period = find(r"対象：(.+)")
     return InvoiceExtraction(
         vendor_name=vendor,
@@ -56,6 +57,8 @@ def parse_invoice_pdf(pdf_bytes: bytes, vendor_names: list[str]) -> InvoiceExtra
         due_date=_date(due) if due else None,
         period=period.group(1).strip() if period else None,
         registration_number=reg.group(1) if reg else None,
+        bank_account=BankAccount(bank=acct.group(1), branch=acct.group(2), account_type=acct.group(3),
+                                 number=acct.group(4), holder=acct.group(5).strip()) if acct else None,
         lines=lines,
         tax_breakdown=breakdown,
         total_incl_tax=_num(find(r"合計（税込） ¥([\d,]+)").group(1)),
@@ -100,5 +103,9 @@ class OfflineLLM:
                 if cp is not None and cp != l.unit_price:
                     concerns.append(f"{l.item}の単価が契約と違います")
                     decision = "hold"
+            reg = contract["registered_bank_account"]
+            if check_bank_account({"bank": " ".join(reg.values()), "tel": ""}, ex):
+                concerns.append("振込先が登録してある口座と違います")
+                decision = "hold"
         return IndependentView(file=filename, invoice_no=ex.invoice_no, total_incl_tax=ex.total_incl_tax,
                                expected_decision=decision, concerns=concerns)

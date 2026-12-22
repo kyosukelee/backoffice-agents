@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from .schemas import Flag, InvoiceExtraction
+from .schemas import BankAccount, Flag, InvoiceExtraction
 
 
 @dataclass
@@ -65,6 +66,39 @@ def check_registration(master: MasterData, ex: InvoiceExtraction) -> list[Flag]:
                      message=f"登録番号 {ex.registration_number} が登録事業者リストに見つかりません。",
                      detail={"registration_number": ex.registration_number})]
     return []
+
+
+_SMALL_KANA = str.maketrans("ァィゥェォッャュョヮ", "アイウエオツヤユヨワ")
+_ACCOUNT_FIELDS = {"bank": "金融機関", "branch": "支店", "account_type": "預金の種類", "number": "口座番号", "holder": "口座名義"}
+
+
+def _norm_account(field: str, value: str) -> str:
+    """全角・半角、空白、小さいカナの違いだけを吸収する。それ以外の違いはすべて「違う」とみなす。"""
+    s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", value)).translate(_SMALL_KANA)
+    return s.removesuffix("預金") if field == "account_type" else s
+
+
+def registered_account(vendor: dict) -> BankAccount:
+    """取引先マスタに登録してある振込先。支払いには必ずこちらを使う。"""
+    bank, branch, kind, number, holder = vendor["bank"].split(maxsplit=4)
+    return BankAccount(bank=bank, branch=branch, account_type=kind, number=number, holder=holder)
+
+
+def check_bank_account(vendor: dict, ex: InvoiceExtraction) -> list[Flag]:
+    """請求書の振込先が、登録してある口座と同じか（振込先のすり替えを見つける）。"""
+    if ex.bank_account is None:
+        return [Flag(type="no_bank_account", severity="中",
+                     message="請求書に振込先の記載がありません。登録してある口座に支払います。")]
+    want = registered_account(vendor)
+    diff = [f for f in _ACCOUNT_FIELDS
+            if _norm_account(f, getattr(ex.bank_account, f)) != _norm_account(f, getattr(want, f))]
+    if not diff:
+        return []
+    return [Flag(type="bank_account_mismatch", severity="高",
+                 message=(f"振込先が、登録してある口座と違います（{'・'.join(_ACCOUNT_FIELDS[f] for f in diff)}）。"
+                          f"なりすましのおそれがあるため、請求書に書かれた連絡先ではなく、登録してある電話番号（{vendor['tel']}）に確認してください。"),
+                 detail={"fields": diff, "invoice": ex.bank_account.model_dump(), "registered": want.model_dump(),
+                         "tel": vendor["tel"]})]
 
 
 def check_prices(master: MasterData, vendor_id: str, ex: InvoiceExtraction) -> list[Flag]:

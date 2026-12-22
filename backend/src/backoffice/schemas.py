@@ -28,6 +28,14 @@ class TaxBreakdown(BaseModel):
     tax: int = Field(description="その税率の消費税額")
 
 
+class BankAccount(BaseModel):
+    bank: str = Field(description="金融機関名")
+    branch: str = Field(description="支店名")
+    account_type: str = Field(description="預金の種類（普通・当座など）")
+    number: str = Field(description="口座番号。先頭の0も含めて記載どおり")
+    holder: str = Field(description="口座名義（記載どおり）")
+
+
 class InvoiceExtraction(BaseModel):
     """書類読み取りエージェントの出力。"""
 
@@ -37,6 +45,7 @@ class InvoiceExtraction(BaseModel):
     due_date: date | None = Field(default=None, description="支払期限。記載がなければnull")
     period: str | None = Field(default=None, description="対象期間（例：2026年11月分）")
     registration_number: str | None = Field(default=None, description="適格請求書発行事業者の登録番号。記載がなければnull")
+    bank_account: BankAccount | None = Field(default=None, description="お振込先の口座。記載がなければnull")
     lines: list[LineItem]
     tax_breakdown: list[TaxBreakdown]
     total_incl_tax: int = Field(description="税込の合計額")

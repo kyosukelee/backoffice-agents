@@ -59,6 +59,8 @@ def print_plan(plan: ExecutionPlan) -> None:
                     print(f"  仕訳 {side} {l['account']} {l['amount']:,}")
             elif act.type == "schedule_payment":
                 print(f"  支払予定 {act.payload['date']} {act.payload['amount']:,}円" + (f"（{act.payload['note']}）" if act.payload.get("note") else ""))
+                if acct := act.payload.get("account"):
+                    print("  振込先 " + " ".join(acct.values()) + "（登録してある口座）")
             elif act.type == "draft_email":
                 print("  メール下書き：\n    " + act.payload["body"].replace("\n", "\n    "))
     if plan.review:
